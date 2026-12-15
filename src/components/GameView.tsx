@@ -1,0 +1,104 @@
+"use client";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { SEAT_COLORS, type GameDef, type Player } from "@/lib/types";
+import { prefs } from "@/lib/store";
+import { Confetti } from "./Confetti";
+
+interface Props {
+  game: GameDef;
+  players: Player[];
+  state: any;
+  mine: number[];
+  act: (m: any, by: number) => void;
+  onExit: () => void;
+  onRematch?: () => void;
+  rematchNote?: string;
+  topRight?: ReactNode;
+  solo?: boolean;
+}
+
+export function GameView({ game, players, state, mine, act, onExit, onRematch, rematchNote, topRight, solo }: Props) {
+  const [rules, setRules] = useState(false);
+  const out = state ? game.outcome(state) : null;
+  const actors = state && !out ? game.actors(state) : [];
+  const color = (i: number) => (game.color ? game.color(state, i) : SEAT_COLORS[i]);
+  const recorded = useRef<any>(null);
+  useEffect(() => {
+    if (!out || !solo || recorded.current === state) return;
+    recorded.current = state;
+    if (out.winners.length) prefs.addResult(game.id, !players[out.winners[0]]?.bot);
+  }, [out, solo, state, game.id, players]);
+
+  if (!state) return null;
+  const single = actors.length === 1 ? actors[0] : -1;
+  const turnText = out
+    ? ""
+    : single >= 0
+      ? mine.includes(single) && !players[single].bot && mine.length === 1 ? "Your turn" : `${players[single].name}${players[single].bot ? " is thinking…" : "'s turn"}`
+      : actors.length > 1 ? "Everyone answer!" : "";
+  const iWon = out && out.winners.some((w) => mine.includes(w) && !players[w].bot);
+  const lost = out && out.winners.length > 0 && !iWon && mine.length === 1;
+
+  return (
+    <div className="gv">
+      <header className="gv-top">
+        <button className="icon" onClick={onExit} aria-label="Back to games">←</button>
+        <h1>{game.name}</h1>
+        <button className="icon" onClick={() => setRules(true)} aria-label="How to play">?</button>
+        {topRight}
+      </header>
+
+      <div className="scores">
+        {players.map((p, i) => (
+          <motion.div key={i} className={"pl" + (actors.includes(i) ? " on" : "")} style={{ ["--c" as any]: color(i) }} layout>
+            <span className="av" style={{ background: color(i) }}>{p.name.slice(0, 1).toUpperCase()}</span>
+            <span className="nm">{p.name}{p.bot ? <em> bot</em> : null}{mine.includes(i) && mine.length === 1 ? <em> you</em> : null}</span>
+            <motion.b key={game.score(state, i)} initial={{ scale: 1.3 }} animate={{ scale: 1 }}>{game.score(state, i)}</motion.b>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="turnline">
+        <AnimatePresence mode="wait">
+          <motion.span key={turnText + (state.msg || "")} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }}>
+            {turnText && <b>{turnText}</b>} {state.msg}
+          </motion.span>
+        </AnimatePresence>
+      </div>
+
+      <div className="stage">
+        <game.Board state={state} players={players} mine={mine} act={act} />
+      </div>
+
+      <AnimatePresence>
+        {out && (
+          <motion.div className="ov" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            {!lost && out.winners.length > 0 && <Confetti />}
+            <motion.div className="card" initial={{ scale: 0.6, y: 40 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.5 }}>
+              <h2>{out.winners.length === 0 ? "Draw!" : lost ? "Oops!" : "Winner!"}</h2>
+              <p className="who">
+                {out.winners.length === 0 ? "Nobody takes it this time." : `${out.winners.map((w) => players[w].name).join(" & ")} ${lost ? "wins this one. Run it back?" : "takes the crown!"}`}
+              </p>
+              {out.note && <p className="hint">{out.note}</p>}
+              <p className="tally">{players.map((p, i) => `${p.name} ${game.score(state, i)}`).join(" · ")}</p>
+              <div className="row">
+                {onRematch ? <button className="btn gold" onClick={onRematch}>Play again</button> : <span className="hint">{rematchNote}</span>}
+                <button className="btn" onClick={onExit}>All games</button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+        {rules && (
+          <motion.div className="ov" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setRules(false)}>
+            <motion.div className="card" initial={{ scale: 0.8 }} animate={{ scale: 1 }} onClick={(e) => e.stopPropagation()}>
+              <h2>How to play</h2>
+              <ul className="rules">{game.rules.map((r, i) => <li key={i}>{r}</li>)}</ul>
+              <button className="btn gold wide" onClick={() => setRules(false)}>Got it</button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
