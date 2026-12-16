@@ -42,7 +42,6 @@ input { font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px;
 .hero3d { position: absolute; inset: 0; pointer-events: auto; }
 .hero-copy { position: relative; max-width: 560px; pointer-events: none; }
 .hero-copy form, .hero-copy .join * { pointer-events: auto; }
-.mark { display: block; width: 84px; height: 84px; margin-bottom: 10px; filter: drop-shadow(0 10px 20px rgba(0,0,0,.45)); }
 .mini-mark { width: 30px; height: 30px; flex: none; }
 .logo { font-size: clamp(54px, 11vw, 112px); color: var(--gold); text-shadow: 0 6px 0 #a8401a, 0 18px 40px rgba(0,0,0,.45); line-height: .9; }
 .logo span { display: block; color: var(--ink); text-shadow: 0 6px 0 #6b4bd1, 0 18px 40px rgba(0,0,0,.45); }

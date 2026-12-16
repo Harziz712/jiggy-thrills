@@ -23,7 +23,6 @@ export default function Home() {
       <section className="hero">
         <div className="hero3d"><Hero3D /></div>
         <motion.div className="hero-copy" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6 }}>
-          <motion.img className="mark" src="/logo.png" alt="" width={84} height={84} initial={{ rotate: -20, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.2 }} />
           <h1 className="logo">Jiggy<span>Thrills</span></h1>
           <p className="lead">Ten party games. Beat the bot, pass the phone around, or send a link and play your friends live from anywhere.</p>
           <form className="join" onSubmit={(e) => { e.preventDefault(); if (code.trim().length >= 4) router.push(`/room/${code.trim().toUpperCase()}`); }}>
