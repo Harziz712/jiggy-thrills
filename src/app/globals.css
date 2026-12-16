@@ -299,3 +299,33 @@ input { font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px;
 .round-card table { width: 100%; border-collapse: collapse; font-weight: 800; }
 .round-card th, .round-card td { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; } .round-card td:not(:first-child), .round-card th:not(:first-child) { text-align: right; }
 .round-card tr.out td { color: var(--red); }
+
+/* ---------- tonight tally ---------- */
+.crown { color: var(--gold); }
+.tonight { list-style: none; padding: 0; margin: 12px 0 16px; display: grid; gap: 6px; text-align: left; }
+.tonight li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 80px 28px; gap: 8px; align-items: center; background: var(--deep); border-radius: 12px; padding: 6px 10px; font-weight: 800; }
+.tonight .rk { color: var(--mute); } .tonight .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tonight .bar { height: 8px; background: #2b1650; border-radius: 6px; overflow: hidden; } .tonight .bar i { display: block; height: 100%; border-radius: 6px; }
+.tonight b { font-family: var(--shout); font-weight: 400; color: var(--gold); text-align: right; }
+.card a.btn.wide { margin-top: 4px; }
+
+/* ---------- leaderboard ---------- */
+.lb-link { margin-top: 10px; pointer-events: auto; background: var(--card); border: 2px solid var(--gold); color: var(--gold); }
+.lb .opt-row { margin-top: 6px; }
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 26px 0 10px; min-height: 270px; }
+.pod { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.pod .medal { font-family: var(--shout); font-size: 28px; color: var(--gold); text-shadow: 0 3px 0 #a8401a; }
+.pod .av { width: 52px; height: 52px; font-size: 24px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.pod.p1 .av { width: 64px; height: 64px; font-size: 30px; outline: 3px solid var(--gold); }
+.pod .nm { font-weight: 900; font-size: 14px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pod .pts { color: var(--gold); font-weight: 900; font-size: 13px; }
+.pod .step { width: 100%; border-radius: 14px 14px 4px 4px; display: grid; place-items: start center; padding-top: 8px; font-family: var(--shout); font-size: 34px; color: rgba(255,255,255,.85);
+  background: linear-gradient(180deg, #6b44c0, #3a1f60); box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 8px 0 var(--deep); }
+.pod.p1 .step { background: linear-gradient(180deg, #ffc93c, #c4860f); color: #5a3000; }
+.pod.p2 .step { background: linear-gradient(180deg, #e6e9f0, #9aa1b0); color: #2b2f3a; }
+.pod.p3 .step { background: linear-gradient(180deg, #e0a070, #8a4a22); color: #3a1a08; }
+.lb-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; }
+.lb-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 44px; gap: 8px; align-items: center; background: var(--bg2); border-radius: 14px; padding: 10px 12px; font-weight: 800; }
+.lb-list li.me { outline: 2px solid var(--gold); }
+.lb-list .rk { color: var(--mute); } .lb-list .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lb-list .wl { color: var(--mute); font-size: 13px; }
+.lb-list b { font-family: var(--shout); font-weight: 400; color: var(--gold); text-align: right; font-size: 20px; }

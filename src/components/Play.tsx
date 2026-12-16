@@ -105,5 +105,5 @@ function LocalGame({ game, players, opts, solo, onExit }: { game: GameDef; playe
   const initial = useMemo(() => game.init(players, opts), [game, players, opts]);
   const { state, dispatch, reset } = useAuthority(game, players, initial);
   const mine = players.map((p, i) => (p.bot ? -1 : i)).filter((i) => i >= 0);
-  return <GameView game={game} players={players} state={state} mine={mine} act={(m, by) => dispatch(m, by)} solo={solo} onExit={onExit} onRematch={() => reset(game.init(players, opts))} />;
+  return <GameView game={game} players={players} state={state} mine={mine} act={(m, by) => dispatch(m, by)} solo={solo} tallyId={"local-" + game.id + "-" + players.map((p) => p.name).join("|")} onExit={onExit} onRematch={() => reset(game.init(players, opts))} />;
 }

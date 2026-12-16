@@ -184,20 +184,20 @@ function HostRoom({ code, game, myId, myName, onExit }: { code: string; game: Ga
     );
   }
   return (
-    <HostGame key={round} game={game} players={players} initial={initial} myId={myId} onState={onState} bind={(d) => (dispatchRef.current = d)}
+    <HostGame key={round} roomCode={code} game={game} players={players} initial={initial} myId={myId} onState={onState} bind={(d) => (dispatchRef.current = d)}
       status={status} onExit={onExit}
       onRematch={() => { const s = game.init(players, optsRef.current); latest.current = s; setInitial(s); setRound((r) => r + 1); onState(s); }} />
   );
 }
 
-function HostGame({ game, players, initial, myId, onState, bind, status, onExit, onRematch }: {
+function HostGame({ game, players, initial, myId, onState, bind, status, onExit, onRematch, roomCode }: {
   game: GameDef; players: Player[]; initial: any; myId: string; onState: (s: any) => void; bind: (d: (m: any, by: number) => void) => void;
-  status: NetStatus; onExit: () => void; onRematch: () => void;
+  status: NetStatus; onExit: () => void; onRematch: () => void; roomCode: string;
 }) {
   const { state, dispatch } = useAuthority(game, players, initial, onState);
   useEffect(() => { bind((m, by) => dispatch(m, by)); }, [bind, dispatch]);
   const mine = players.map((p, i) => (p.id === myId ? i : -1)).filter((i) => i >= 0);
-  return <GameView game={game} players={players} state={state} mine={mine} act={(m, by) => dispatch(m, by)} onExit={onExit} onRematch={onRematch} topRight={<NetChip status={status} />} />;
+  return <GameView game={game} players={players} state={state} mine={mine} act={(m, by) => dispatch(m, by)} onExit={onExit} onRematch={onRematch} topRight={<NetChip status={status} />} online tallyId={"room-" + roomCode} />;
 }
 
 /* ---------------- guest ---------------- */
@@ -236,6 +236,6 @@ function GuestRoom({ code, hint, myId, myName, onExit }: { code: string; hint: s
   const mine = players.map((p, i) => (p.id === myId ? i : -1)).filter((i) => i >= 0);
   return (
     <GameView game={game} players={players} state={state} mine={mine} act={(m, by) => send({ t: "move", from: myId, m, by })}
-      onExit={onExit} rematchNote="Waiting for the host to start a rematch…" topRight={<NetChip status={status} />} />
+      onExit={onExit} rematchNote="Waiting for the host to start a rematch…" topRight={<NetChip status={status} />} online tallyId={"room-" + code} />
   );
 }

@@ -32,6 +32,7 @@ export default function Home() {
             <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Have a room code?" maxLength={8} aria-label="Room code" />
             <button className="btn gold" type="submit">Join</button>
           </form>
+          <Link className="btn lb-link" href="/leaderboard">♛ Leaderboard</Link>
         </motion.div>
       </section>
 
