@@ -80,6 +80,37 @@ export function Art({ id }: { id: string }) {
           <text x="82" y="62" fontFamily="Lilita One, sans-serif" fontSize="11" fill="#2a1100">Suya</text><text x="120" y="60" fontFamily="Lilita One, sans-serif" fontSize="11" fill="#2a1100">Suya</text>
         </svg>
       );
+    case "chess":
+      return (
+        <svg viewBox="0 0 200 120" aria-hidden="true">{bg}
+          {Array.from({ length: 16 }, (_, i) => { const r = (i / 4) | 0, c = i % 4; return <rect key={i} x={60 + c * 20} y={20 + r * 20} width="20" height="20" fill={(r + c) % 2 ? "#5a3418" : "#e8c890"} />; })}
+          <path d="M88 96h24l-3-8h-18zM92 88l2-26h12l2 26zM90 62h20l-4-6h-12zM96 56c-6-4-4-14 4-14s10 10 4 14z" fill="#f4f7ff" stroke="#22103a" strokeWidth="2" />
+          <path d="M126 96h22l-2-7h-18zM131 89c-4-14 2-24 14-30l4 4-2 6 6 6-4 6-8-2c-2 4-2 8 0 10z" fill="#6b4bd1" stroke="#22103a" strokeWidth="2" />
+        </svg>
+      );
+    case "pool":
+      return (
+        <svg viewBox="0 0 200 120" aria-hidden="true">{bg}<rect x="20" y="18" width="160" height="84" rx="10" fill="#4a220c" /><rect x="30" y="28" width="140" height="64" rx="4" fill="#0f6a45" />
+          {[[30, 28], [100, 26], [170, 28], [30, 92], [100, 94], [170, 92]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="6" fill="#050308" />)}
+          {[[120, 60, "#ffc93c"], [131, 54, "#1b5fa8"], [131, 66, "#e0262b"], [142, 48, "#111"], [142, 60, "#5a2a9a"], [142, 72, "#ff7a1a"]].map(([x, y, c], i) => <circle key={"b" + i} cx={x as number} cy={y as number} r="6" fill={c as string} stroke="#fff3" />)}
+          <circle cx="66" cy="60" r="6" fill="#fff8ee" /><rect x="-10" y="58" width="68" height="4" rx="2" fill="#e0a24a" transform="rotate(-4 60 60)" />
+        </svg>
+      );
+    case "words":
+      return (
+        <svg viewBox="0 0 200 120" aria-hidden="true">{bg}
+          {"JIGYWORD".split("").map((ch, i) => { const r = (i / 4) | 0, c = i % 4, on = [0, 1, 2, 6].includes(i); return (
+            <g key={i} transform={`translate(${52 + c * 26} ${28 + r * 30})`}><rect width="22" height="22" rx="5" fill={on ? "#ffc93c" : "#f0d9a8"} stroke="#22103a" strokeWidth="2" /><text x="11" y="17" textAnchor="middle" fontSize="15" fontFamily="Lilita One, sans-serif" fill="#3a1f0c">{ch}</text></g>); })}
+        </svg>
+      );
+    case "snakes":
+      return (
+        <svg viewBox="0 0 200 120" aria-hidden="true">{bg}
+          {Array.from({ length: 25 }, (_, i) => { const r = (i / 5) | 0, c = i % 5; return <rect key={i} x={50 + c * 20} y={10 + r * 20} width="20" height="20" fill={(r + c) % 2 ? "#b9e3a0" : "#f6e7b8"} />; })}
+          <path d="M70 100 L118 22" stroke="#c98636" strokeWidth="4" /><path d="M80 104 L128 26" stroke="#c98636" strokeWidth="4" />
+          <path d="M140 24 C 100 40, 160 60, 120 76 S 80 96, 70 92" stroke="#3fd67a" strokeWidth="7" fill="none" strokeLinecap="round" /><circle cx="140" cy="24" r="7" fill="#3fd67a" />
+        </svg>
+      );
     default:
       return (
         <svg viewBox="0 0 200 120" aria-hidden="true">{bg}

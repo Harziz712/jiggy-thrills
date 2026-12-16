@@ -27,7 +27,7 @@ export default function Home() {
         <div className="hero3d"><Hero3D /></div>
         <motion.div className="hero-copy" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6 }}>
           <h1 className="logo">Jiggy<span>Thrills</span></h1>
-          <p className="lead">Ten party games. Beat the bot, pass the phone around, or send a link and play your friends live from anywhere.</p>
+          <p className="lead">14 party games. Beat the bot, pass the phone around, or send a link and play your friends live from anywhere.</p>
           <form className="join" onSubmit={(e) => { e.preventDefault(); if (code.trim().length >= 4) router.push(`/room/${code.trim().toUpperCase()}`); }}>
             <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Have a room code?" maxLength={8} aria-label="Room code" />
             <button className="btn gold" type="submit">Join</button>

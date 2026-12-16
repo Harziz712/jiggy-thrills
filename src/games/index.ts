@@ -9,6 +9,10 @@ import { Draughts } from "./draughts";
 import { Dots } from "./dots";
 import { Pairs } from "./pairs";
 import { Code } from "./code";
+import { Snakes } from "./snakes";
+import { Chess } from "./chess";
+import { Pool } from "./pool";
+import { Words } from "./words";
 
-export const GAMES: GameDef[] = [Four, Ludo, Cards, Trivia, Wahala, Ayo, Draughts, Dots, Pairs, Code];
+export const GAMES: GameDef[] = [Four, Cards, Ludo, Chess, Pool, Words, Snakes, Draughts, Trivia, Wahala, Ayo, Dots, Pairs, Code];
 export const gameById = (id: string) => GAMES.find((g) => g.id === id);

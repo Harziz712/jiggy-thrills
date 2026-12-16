@@ -329,3 +329,32 @@ input { font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px;
 .lb-list li.me { outline: 2px solid var(--gold); }
 .lb-list .rk { color: var(--mute); } .lb-list .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lb-list .wl { color: var(--mute); font-size: 13px; }
 .lb-list b { font-family: var(--shout); font-weight: 400; color: var(--gold); text-align: right; font-size: 20px; }
+
+/* ---------- new games ---------- */
+.snakes, .chess, .pool, .words { display: grid; gap: 10px; }
+.snk-flat { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; font-size: 10px; font-weight: 800; }
+.snk-flat span { aspect-ratio: 1; background: var(--card); border-radius: 4px; padding: 2px; position: relative; } .snk-flat .lad { background: #1f5a35; } .snk-flat .snk { background: #5a1f35; }
+.snk-flat i { position: absolute; right: 2px; bottom: 2px; width: 9px; height: 9px; border-radius: 50%; }
+.chess-flat { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); aspect-ratio: 1; border-radius: 10px; overflow: hidden; }
+.chess-flat button { border-radius: 0; min-height: 0; padding: 0; aspect-ratio: 1; background: #e8c890; color: #1a0c2e; font-size: clamp(20px, 7vw, 36px); }
+.chess-flat button.dk { background: #5a3418; } .chess-flat button.tgt { box-shadow: inset 0 0 0 4px var(--gold); } .chess-flat button.sel { background: var(--gold); } .chess-flat button.chk { background: var(--red); }
+.caps { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 13px; color: var(--mute); flex-wrap: wrap; }
+.caps i { font-style: normal; font-size: 18px; color: var(--ink); }
+.btn.promo { font-size: 30px; }
+.stage3d.pool3d { height: clamp(420px, 120vw, 640px); }
+.pool-ctl { display: grid; gap: 8px; }
+.pool-ctl .pow { display: grid; grid-template-columns: auto 1fr 48px; align-items: center; gap: 10px; font-weight: 900; }
+.pool-ctl input[type=range] { accent-color: var(--gold); padding: 0; min-height: 36px; border: 0; background: transparent; }
+.pool-ctl .row .btn:not(.gold) { flex: 0 0 56px; font-size: 22px; }
+.stage3d.words3d { height: clamp(320px, 92vw, 480px); }
+.wgrid { display: grid; gap: 6px; max-width: 360px; margin: 0 auto; }
+.wgrid button { aspect-ratio: 1; font-family: var(--shout); font-size: 28px; background: #f0d9a8; color: #3a1f0c; } .wgrid button.on { background: var(--gold); }
+.wbar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.wcur { font-family: var(--shout); font-size: 24px; letter-spacing: .08em; color: var(--mute); background: var(--deep); border-radius: 14px; padding: 8px 12px; min-height: 48px; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+.wcur.ok { color: var(--gold); }
+.wtoast { margin: 0; text-align: center; font-weight: 900; } .wtoast.good { color: #7bf0b6; } .wtoast.bad { color: #ff9aab; }
+.wfound { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.wcol { background: var(--deep); border-radius: 14px; padding: 8px 10px; border-left: 4px solid; }
+.wcol b { display: block; margin-bottom: 4px; } .wcol div { display: flex; flex-wrap: wrap; gap: 4px; }
+.wcol span { background: var(--card); border-radius: 8px; padding: 2px 8px; font-weight: 800; font-size: 13px; text-transform: uppercase; } .wcol span.dup { text-decoration: line-through; opacity: .5; }
+.wcur small { font-family: Nunito, sans-serif; font-size: 14px; letter-spacing: 0; font-weight: 800; }
