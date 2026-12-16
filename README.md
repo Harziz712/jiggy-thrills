@@ -41,6 +41,12 @@ The connection uses one of two transports, chosen in `src/lib/net.ts`:
 2. Open **Project Settings → API**. Copy the **Project URL** and the **anon public** key.
 3. In Vercel, go to **Project → Settings → Environment Variables** and add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Then redeploy.
 
+## Voice chat and reactions
+
+In online rooms, players can tap 🎙️ to talk and 😀 to send emoji, quick phrases or short messages. Calls go straight between phones over WebRTC, using the Supabase channel to set them up. Audio is never stored.
+
+Some mobile networks block direct calls, so the app also asks `/api/turn` for relay servers. Set `CF_TURN_KEY_ID` + `CF_TURN_API_TOKEN` (Cloudflare Realtime TURN) or `METERED_DOMAIN` + `METERED_API_KEY` in Vercel. These are server-side and never sent to browsers. Without them, calls still work on most Wi-Fi.
+
 ## Deploy on Vercel
 
 Import the repo at vercel.com/new and keep the default Next.js settings. Add the Supabase variables above, then deploy.

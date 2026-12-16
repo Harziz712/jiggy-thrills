@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { SEAT_COLORS, type GameDef, type Player } from "@/lib/types";
 import { prefs } from "@/lib/store";
 import { Confetti } from "./Confetti";
+import { useRoomSocial } from "./Social";
 import { isMuted, setMuted, sfx } from "@/lib/sfx";
 import { recordResult, type Vs } from "@/lib/leaderboard";
 import type { Diff } from "@/lib/types";
@@ -32,6 +33,7 @@ interface Props {
 
 export function GameView({ game, players, state, mine, act, onExit, onRematch, rematchNote, topRight, solo, online, tallyId }: Props) {
   const [rules, setRules] = useState(false);
+  const social = useRoomSocial();
   const [mute, setMute] = useState(false);
   useEffect(() => setMute(isMuted()), []);
   const out = state ? game.outcome(state) : null;
@@ -93,9 +95,9 @@ export function GameView({ game, players, state, mine, act, onExit, onRematch, r
 
       <div className="scores">
         {players.map((p, i) => (
-          <motion.div key={i} className={"pl" + (actors.includes(i) ? " on" : "")} style={{ ["--c" as any]: color(i) }} layout>
+          <motion.div key={i} className={"pl" + (actors.includes(i) ? " on" : "") + (social?.speaking.has(p.id) ? " talking" : "")} style={{ ["--c" as any]: color(i) }} layout>
             <span className="av" style={{ background: color(i) }}>{p.name.slice(0, 1).toUpperCase()}</span>
-            <span className="nm">{tTotal > 0 && tWins[i] === tMax ? <span className="crown" aria-label="Leading tonight">♛ </span> : null}{p.name}{p.bot ? <em> bot</em> : null}{mine.includes(i) && mine.length === 1 ? <em> you</em> : null}</span>
+            <span className="nm">{tTotal > 0 && tWins[i] === tMax ? <span className="crown" aria-label="Leading tonight">♛ </span> : null}{p.name}{p.bot ? <em> bot</em> : null}{mine.includes(i) && mine.length === 1 ? <em> you</em> : null}{social?.members[p.id]?.voice ? <em>{social.members[p.id].muted ? " 🔇" : " 🎙️"}</em> : null}</span>
             <motion.b key={game.score(state, i)} initial={{ scale: 1.3 }} animate={{ scale: 1 }}>{game.score(state, i)}</motion.b>
           </motion.div>
         ))}

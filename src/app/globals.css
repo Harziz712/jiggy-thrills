@@ -358,3 +358,38 @@ input { font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px;
 .wcol b { display: block; margin-bottom: 4px; } .wcol div { display: flex; flex-wrap: wrap; gap: 4px; }
 .wcol span { background: var(--card); border-radius: 8px; padding: 2px 8px; font-weight: 800; font-size: 13px; text-transform: uppercase; } .wcol span.dup { text-decoration: line-through; opacity: .5; }
 .wcur small { font-family: Nunito, sans-serif; font-size: 14px; letter-spacing: 0; font-weight: 800; }
+
+/* ---------- voice + reactions ---------- */
+.dock { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; z-index: 40; }
+.fab { width: 56px; height: 56px; min-height: 56px; padding: 0; border-radius: 50%; font-size: 24px; background: var(--card); border: 2px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.45); position: relative; display: grid; place-items: center; }
+.fab.on { border-color: var(--gold); }
+.fab.mic.live { background: #12402f; border-color: #7bf0b6; } .fab.mic.muted { background: #4a1020; border-color: #ff9aab; }
+.fab.mic.talking { box-shadow: 0 0 0 4px #7bf0b6, 0 0 28px #7bf0b6; }
+.fab i { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--gold); color: #2a1100; font-style: normal; font-size: 12px; font-weight: 900; display: grid; place-items: center; padding: 0 5px; }
+.tray { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 136px); width: min(340px, calc(100vw - 28px)); background: var(--bg2); border: 2px solid var(--line); border-radius: 22px; padding: 12px; z-index: 41; box-shadow: 0 16px 50px rgba(0,0,0,.6); display: grid; gap: 10px; }
+.tray h4 { margin: 0; font-family: var(--shout); font-weight: 400; font-size: 22px; color: var(--gold); }
+.tray .emojis { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.tray .emojis button { min-height: 40px; padding: 0; font-size: 22px; background: var(--deep); border-radius: 12px; }
+.tray .phrases { display: flex; flex-wrap: wrap; gap: 6px; }
+.tray .phrases button { min-height: 36px; padding: 6px 10px; font-size: 13px; font-weight: 800; background: var(--deep); border-radius: 18px; }
+.tray form { display: grid; grid-template-columns: 1fr auto; gap: 6px; } .tray form input { min-height: 44px; } .tray form .btn { min-height: 44px; font-size: 16px; }
+.chatlog { max-height: 120px; overflow: auto; font-size: 13px; color: var(--mute); } .chatlog p { margin: 2px 0; } .chatlog b { color: var(--ink); }
+.vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vlist li { display: flex; align-items: center; gap: 8px; background: var(--deep); border-radius: 12px; padding: 8px 10px; font-weight: 800; }
+.vlist .dot { width: 10px; height: 10px; border-radius: 50%; background: #3a2a50; } .vlist li.talking .dot { background: #7bf0b6; box-shadow: 0 0 10px #7bf0b6; }
+.vtoast { position: fixed; right: 14px; bottom: 150px; max-width: 280px; background: #4a1020; color: #ffd6de; border-radius: 14px; padding: 10px 12px; font-weight: 800; font-size: 14px; z-index: 41; }
+.bubbles { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; z-index: 39; pointer-events: none; max-width: calc(100vw - 100px); }
+.bub { background: rgba(43, 22, 80, .95); border: 2px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 6px 12px; box-shadow: 0 8px 20px rgba(0,0,0,.45); align-self: flex-start; }
+.bub.mine { border-color: var(--gold); }
+.bub small { display: block; font-weight: 900; color: var(--mute); font-size: 11px; }
+.bub span { font-weight: 900; } .bub.emoji span { font-size: 34px; line-height: 1.1; }
+.pl.talking, .seats li.talking { box-shadow: 0 0 0 3px #7bf0b6, 0 0 20px -2px #7bf0b6; }
+
+.net { display: inline-flex; align-items: center; gap: 6px; }
+.netdot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+@media (max-width: 480px) {
+  .gv .gv-top .mini-mark { display: none; }
+  .gv .gv-top .icon { width: 40px; height: 40px; min-height: 40px; font-size: 16px; }
+  .gv .gv-top { gap: 6px; }
+  .gv .gv-top .net { padding: 8px; } .gv .gv-top .net .lbl { display: none; }
+}

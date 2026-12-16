@@ -12,6 +12,7 @@ import { GameView } from "./GameView";
 import { Art } from "./Art";
 import { Seg } from "./Play";
 import { OptionPickers } from "./Options";
+import { SocialRoom, useRoomSocial } from "./Social";
 
 export default function Room({ code }: { code: string }) {
   const router = useRouter();
@@ -38,9 +39,13 @@ export default function Room({ code }: { code: string }) {
       </main>
     );
   }
-  return hostGame
-    ? <HostRoom code={code} game={gameById(hostGame)!} myId={myId} myName={name.trim()} onExit={() => router.push("/")} />
-    : <GuestRoom code={code} hint={search.get("g") || ""} myId={myId} myName={name.trim()} onExit={() => router.push("/")} />;
+  return (
+    <SocialRoom code={code} me={{ id: myId, name: name.trim() }}>
+      {hostGame
+        ? <HostRoom code={code} game={gameById(hostGame)!} myId={myId} myName={name.trim()} onExit={() => router.push("/")} />
+        : <GuestRoom code={code} hint={search.get("g") || ""} myId={myId} myName={name.trim()} onExit={() => router.push("/")} />}
+    </SocialRoom>
+  );
 }
 
 /* ---------------- shared bits ---------------- */
@@ -59,7 +64,7 @@ function useTransport(code: string, isHost: boolean, onMsg: (m: Msg) => void) {
 
 function NetChip({ status, players }: { status: NetStatus; players?: number }) {
   const label = status === "open" ? (transportKind === "supabase" ? "Live" : "Live · direct") : status === "connecting" ? "Connecting…" : "Reconnecting…";
-  return <span className={"net " + status}>{label}{players ? ` · ${players}` : ""}</span>;
+  return <span className={"net " + status} title={label} aria-label={label}><i className="netdot" /><span className="lbl">{label}{players ? ` · ${players}` : ""}</span></span>;
 }
 
 function ShareBox({ code, gameId, gameName }: { code: string; gameId: string; gameName: string }) {
@@ -86,6 +91,7 @@ function Lobby({ game, players, code, me, host, onStart, onAddBot, onRemove, sta
   onStart?: () => void; onAddBot?: (d: Diff) => void; onRemove?: (i: number) => void; opts: Opts; onOpts?: (o: Opts) => void;
 }) {
   const [diff, setDiff] = useState<Diff>("sharp");
+  const social = useRoomSocial();
   return (
     <main className="setup">
       <header className="gv-top"><Link className="icon" href="/" aria-label="Home">←</Link><h1>{game.name}</h1><NetChip status={status} /></header>
@@ -96,9 +102,9 @@ function Lobby({ game, players, code, me, host, onStart, onAddBot, onRemove, sta
         <ul className="seats">
           <AnimatePresence>
             {players.map((p, i) => (
-              <motion.li key={p.id + i} initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 20, opacity: 0 }}>
+              <motion.li key={p.id + i} className={social?.speaking.has(p.id) ? "talking" : ""} initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 20, opacity: 0 }}>
                 <span className="av" style={{ background: SEAT_COLORS[i] }}>{p.name.slice(0, 1).toUpperCase()}</span>
-                <span className="nm">{p.name}{p.bot ? <em> bot · {p.bot}</em> : null}{p.id === me ? <em> you</em> : null}{i === 0 ? <em> host</em> : null}</span>
+                <span className="nm">{p.name}{p.bot ? <em> bot · {p.bot}</em> : null}{p.id === me ? <em> you</em> : null}{i === 0 ? <em> host</em> : null}{social?.members[p.id]?.voice ? <em>{social.members[p.id].muted ? " · 🔇" : " · 🎙️"}</em> : null}</span>
                 {host && i > 0 && <button className="icon sm" onClick={() => onRemove?.(i)} aria-label={`Remove ${p.name}`}>×</button>}
               </motion.li>
             ))}
