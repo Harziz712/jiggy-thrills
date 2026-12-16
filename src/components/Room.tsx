@@ -28,11 +28,11 @@ export default function Room({ code }: { code: string }) {
   if (!named) {
     return (
       <main className="setup narrow">
-        <header className="gv-top"><Link className="icon" href="/" aria-label="Home">←</Link><h1>Join room {code}</h1></header>
+        <header className="gv-top"><Link className="icon" href="/" aria-label="Home">←</Link><h1>{hostGame ? `Your room ${code}` : `Join room ${code}`}</h1></header>
         <form className="panel" onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; prefs.setName(name.trim()); setNamed(true); }}>
           <span className="lbl">What should your friends call you?</span>
           <input autoFocus value={name} maxLength={12} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" />
-          <button className="btn gold wide go" type="submit" disabled={!name.trim()}>Join the game</button>
+          <button className="btn gold wide go" type="submit" disabled={!name.trim()}>{hostGame ? "Open my room" : "Join the game"}</button>
         </form>
       </main>
     );
