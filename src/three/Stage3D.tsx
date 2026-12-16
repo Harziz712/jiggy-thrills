@@ -31,7 +31,7 @@ export function Orbit({ target = [0, 0, 0], minPolar = 0.6, maxPolar = 1.45, min
   if (fit) {
     const t = Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360), aspect = size.width / Math.max(1, size.height);
     const need = Math.max(fit[1] / t, fit[0] / (t * aspect));
-    minDist = Math.max(minDist, need * 0.75); maxDist = Math.max(maxDist, need * 1.35);
+    minDist = Math.min(minDist, need * 0.75); maxDist = Math.max(maxDist, need * 1.35);
   }
   useEffect(() => {
     if (!fit) return;
@@ -177,7 +177,7 @@ export function Stage3D({ children, camera, className, height }: { children: Rea
         dpr={lite ? 1 : [1, 1.8]}
         camera={{ position: camera.position, fov: camera.fov ?? 40 }}
         gl={{ antialias: !lite, alpha: false, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; }}
+        onCreated={({ gl, scene, camera }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; if (process.env.NEXT_PUBLIC_DEBUG3D) { (window as any).__jt3d = scene; (window as any).__jt3dcam = camera; } }}
       >
         <Env intensity={lite ? 0.8 : 1} />
         <ambientLight intensity={0.35} />
