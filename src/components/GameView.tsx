@@ -44,6 +44,7 @@ export function GameView({ game, players, state, mine, act, onExit, onRematch, r
     <div className="gv">
       <header className="gv-top">
         <button className="icon" onClick={onExit} aria-label="Back to games">←</button>
+        <img className="mini-mark" src="/logo.png" alt="" width={30} height={30} />
         <h1>{game.name}</h1>
         <button className="icon" onClick={() => setRules(true)} aria-label="How to play">?</button>
         {topRight}

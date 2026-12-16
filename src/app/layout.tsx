@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://jiggy-thrills.vercel.app"),
+  applicationName: "Jiggy Thrills",
+  appleWebApp: { capable: true, title: "Jiggy Thrills", statusBarStyle: "black-translucent" },
   title: "Jiggy Thrills · Naija party games",
   description: "Ten party games: Four in a Row, Ludo, Shape Up cards, Naija Trivia, Wahala, Ayo, Draughts and more. Play a bot, pass the phone, or send a link and play friends live.",
   openGraph: { title: "Jiggy Thrills", description: "Ten Naija party games. Send a link and play your friends live." },
