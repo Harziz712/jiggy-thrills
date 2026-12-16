@@ -282,3 +282,20 @@ input { font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px;
 .sw[aria-pressed="true"] { background: var(--or); } .sw[aria-pressed="true"]::after { left: 28px; background: #fff; }
 .me .setting { grid-column: 1 / -1; display: grid; gap: 6px; font-size: 14px; }
 .gv-top .icon + .icon { margin-left: -4px; }
+
+/* ---------- 3D card table ---------- */
+.stage3d.cards3d { height: clamp(300px, 82vw, 440px); }
+.table-wrap { position: relative; }
+.hud { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.hud .need { position: static; background: rgba(12, 4, 24, .72); padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px; text-transform: capitalize; }
+.hud .need.red { background: #b3102e; } .hud .need.dim { color: var(--mute); }
+.callout { position: absolute; left: 50%; top: 42%; translate: -50% -50%; font-family: var(--shout); font-size: clamp(30px, 9vw, 52px); color: var(--gold); text-shadow: 0 4px 0 #a8401a, 0 10px 30px rgba(0,0,0,.6); white-space: nowrap; pointer-events: none; z-index: 4; }
+.hand-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-height: 52px; align-items: center; }
+.hand-actions .btn { min-height: 50px; }
+.btn.pink { background: var(--pink); color: #2a0018; box-shadow: 0 6px 0 #a83a74; font-family: var(--shout); font-weight: 400; font-size: 20px; }
+.picker .btn.wide { margin-top: 8px; }
+.round-card { position: absolute; inset: 10% 4% auto 4%; background: var(--bg2); border: 3px solid var(--gold); border-radius: 22px; padding: 16px; z-index: 6; box-shadow: 0 20px 60px rgba(0,0,0,.6); text-align: center; }
+.round-card h3 { color: var(--gold); font-size: 24px; margin-bottom: 8px; }
+.round-card table { width: 100%; border-collapse: collapse; font-weight: 800; }
+.round-card th, .round-card td { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; } .round-card td:not(:first-child), .round-card th:not(:first-child) { text-align: right; }
+.round-card tr.out td { color: var(--red); }
