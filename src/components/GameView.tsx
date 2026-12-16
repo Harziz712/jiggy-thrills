@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { SEAT_COLORS, type GameDef, type Player } from "@/lib/types";
 import { prefs } from "@/lib/store";
 import { Confetti } from "./Confetti";
+import { isMuted, setMuted, sfx } from "@/lib/sfx";
 
 interface Props {
   game: GameDef;
@@ -20,6 +21,8 @@ interface Props {
 
 export function GameView({ game, players, state, mine, act, onExit, onRematch, rematchNote, topRight, solo }: Props) {
   const [rules, setRules] = useState(false);
+  const [mute, setMute] = useState(false);
+  useEffect(() => setMute(isMuted()), []);
   const out = state ? game.outcome(state) : null;
   const actors = state && !out ? game.actors(state) : [];
   const color = (i: number) => (game.color ? game.color(state, i) : SEAT_COLORS[i]);
@@ -29,6 +32,13 @@ export function GameView({ game, players, state, mine, act, onExit, onRematch, r
     recorded.current = state;
     if (out.winners.length) prefs.addResult(game.id, !players[out.winners[0]]?.bot);
   }, [out, solo, state, game.id, players]);
+
+  const outKey = out ? JSON.stringify(out.winners) : "";
+  useEffect(() => {
+    if (!out) return;
+    const t = setTimeout(() => { const mineWon = out.winners.some((w) => mine.includes(w) && !players[w]?.bot); mineWon || (out.winners.length && mine.length > 1) ? sfx.win() : out.winners.length ? sfx.lose() : sfx.coin(); }, 350);
+    return () => clearTimeout(t);
+  }, [outKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!state) return null;
   const single = actors.length === 1 ? actors[0] : -1;
@@ -46,6 +56,7 @@ export function GameView({ game, players, state, mine, act, onExit, onRematch, r
         <button className="icon" onClick={onExit} aria-label="Back to games">←</button>
         <img className="mini-mark" src="/logo.png" alt="" width={30} height={30} />
         <h1>{game.name}</h1>
+        <button className="icon" onClick={() => { const m = !mute; setMute(m); setMuted(m); if (!m) sfx.tap(); }} aria-label={mute ? "Turn sound on" : "Turn sound off"}>{mute ? "🔇" : "🔊"}</button>
         <button className="icon" onClick={() => setRules(true)} aria-label="How to play">?</button>
         {topRight}
       </header>

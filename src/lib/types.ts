@@ -20,6 +20,12 @@ export interface BoardProps<S, M> {
   act: (move: M, by: number) => void;
 }
 
+export interface OptionChoice { v: string; label: string; hint?: string; swatch?: string[] }
+export interface OptionSpec { key: string; label: string; choices: OptionChoice[]; default: string; kind?: "swatch" | "pill" | "toggle" }
+export type Opts = Record<string, string>;
+export const optsWithDefaults = (g: GameDef, o?: Opts): Opts =>
+  Object.fromEntries((g.options ?? []).map((sp) => [sp.key, o?.[sp.key] && sp.choices.some((c) => c.v === o[sp.key]) ? o[sp.key] : sp.default]));
+
 export interface GameDef<S = any, M = any> {
   id: string;
   name: string;
@@ -28,7 +34,11 @@ export interface GameDef<S = any, M = any> {
   max: number;
   accent: string;
   rules: string[];
-  init(players: Player[]): S;
+  /** Setup choices shown before a game (themes, house rules, board size…). Stored in the state so every player sees the same. */
+  options?: OptionSpec[];
+  /** Live preview shown on the setup screen while choosing options. */
+  Preview?: ComponentType<{ opts: Opts }>;
+  init(players: Player[], opts?: Opts): S;
   /** Seats that may act right now. */
   actors(s: S): number[];
   /** Returns the next state, or null if the move is illegal. by = -1 for system moves. */

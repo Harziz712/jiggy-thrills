@@ -7,10 +7,11 @@ import { gameById } from "@/games";
 import { prefs } from "@/lib/store";
 import { connect, transportKind, type Msg, type NetStatus, type Transport } from "@/lib/net";
 import { useAuthority } from "@/lib/runner";
-import { SEAT_COLORS, type Diff, type GameDef, type Player } from "@/lib/types";
+import { SEAT_COLORS, optsWithDefaults, type Diff, type GameDef, type Opts, type Player } from "@/lib/types";
 import { GameView } from "./GameView";
 import { Art } from "./Art";
 import { Seg } from "./Play";
+import { OptionPickers } from "./Options";
 
 export default function Room({ code }: { code: string }) {
   const router = useRouter();
@@ -80,15 +81,15 @@ function ShareBox({ code, gameId, gameName }: { code: string; gameId: string; ga
   );
 }
 
-function Lobby({ game, players, code, me, host, onStart, onAddBot, onRemove, status }: {
+function Lobby({ game, players, code, me, host, onStart, onAddBot, onRemove, status, opts, onOpts }: {
   game: GameDef; players: Player[]; code: string; me: string; host: boolean; status: NetStatus;
-  onStart?: () => void; onAddBot?: (d: Diff) => void; onRemove?: (i: number) => void;
+  onStart?: () => void; onAddBot?: (d: Diff) => void; onRemove?: (i: number) => void; opts: Opts; onOpts?: (o: Opts) => void;
 }) {
   const [diff, setDiff] = useState<Diff>("sharp");
   return (
     <main className="setup">
       <header className="gv-top"><Link className="icon" href="/" aria-label="Home">←</Link><h1>{game.name}</h1><NetChip status={status} /></header>
-      <div className="setup-art small"><Art id={game.id} /></div>
+      {game.Preview ? <div className="setup-3d short"><game.Preview opts={opts} /></div> : <div className="setup-art small"><Art id={game.id} /></div>}
       {host ? <ShareBox code={code} gameId={game.id} gameName={game.name} /> : <p className="lead">You&apos;re in room <b>{code}</b>. Waiting for the host to start.</p>}
       <div className="panel">
         <span className="lbl">Players {players.length}/{game.max}</span>
@@ -116,6 +117,12 @@ function Lobby({ game, players, code, me, host, onStart, onAddBot, onRemove, sta
           </button>
         )}
       </div>
+      {game.options?.length ? (
+        <div className="panel make">
+          <h3>{host ? "Make it yours" : "Host's setup"}</h3>
+          <OptionPickers game={game} opts={opts} onChange={onOpts} readOnly={!host} />
+        </div>
+      ) : null}
       {transportKind === "p2p" && host && <p className="hint">Keep this page open: in direct mode your phone hosts the game.</p>}
     </main>
   );
@@ -126,6 +133,8 @@ function HostRoom({ code, game, myId, myName, onExit }: { code: string; game: Ga
   const saved = useMemo(() => prefs.saved(code), [code]);
   const [players, setPlayers] = useState<Player[]>(saved?.players ?? [{ id: myId, name: myName }]);
   const [started, setStarted] = useState<boolean>(!!saved?.state);
+  const [opts, setOpts] = useState<Opts>(() => optsWithDefaults(game, saved?.opts ?? prefs.opts(game.id)));
+  const optsRef = useRef(opts); optsRef.current = opts;
   const [initial, setInitial] = useState<any>(saved?.state ?? null);
   const [round, setRound] = useState(0);
   const latest = useRef<any>(saved?.state ?? null);
@@ -153,31 +162,31 @@ function HostRoom({ code, game, myId, myName, onExit }: { code: string; game: Ga
   const push = useCallback(() => {
     const ps = playersRef.current;
     if (startedRef.current && latest.current) send({ t: "state", from: myId, game: game.id, players: ps, state: latest.current });
-    else send({ t: "lobby", from: myId, game: game.id, players: ps });
+    else send({ t: "lobby", from: myId, game: game.id, players: ps, opts: optsRef.current });
   }, [send, myId, game.id]);
 
-  useEffect(() => { push(); prefs.save(code, { players, state: started ? latest.current : null }); }, [players, started, push, code]);
+  useEffect(() => { push(); prefs.save(code, { players, opts, state: started ? latest.current : null }); }, [players, started, opts, push, code]);
   useEffect(() => { const id = setInterval(push, 3000); return () => clearInterval(id); }, [push]);
   useEffect(() => { if (status === "open") push(); }, [status, push]);
 
   const onState = useCallback((s: any) => {
     latest.current = s;
     send({ t: "state", from: myId, game: game.id, players: playersRef.current, state: s });
-    prefs.save(code, { players: playersRef.current, state: s });
+    prefs.save(code, { players: playersRef.current, opts: optsRef.current, state: s });
   }, [send, myId, game.id, code]);
 
   if (!started) {
     return (
-      <Lobby game={game} players={players} code={code} me={myId} host status={status}
+      <Lobby game={game} players={players} code={code} me={myId} host status={status} opts={opts} onOpts={(o) => { setOpts(o); prefs.setOpts(game.id, o); }}
         onAddBot={(d) => setPlayers((ps) => [...ps, { id: "bot-" + Math.random().toString(36).slice(2, 7), name: `${prefs.bot() || "Sabi"}${ps.some((p) => p.bot) ? " " + (ps.filter((p) => p.bot).length + 1) : ""}`, bot: d }])}
         onRemove={(i) => setPlayers((ps) => ps.filter((_, j) => j !== i))}
-        onStart={() => { const s = game.init(players); latest.current = s; setInitial(s); setStarted(true); setRound((r) => r + 1); }} />
+        onStart={() => { const s = game.init(players, opts); latest.current = s; setInitial(s); setStarted(true); setRound((r) => r + 1); }} />
     );
   }
   return (
     <HostGame key={round} game={game} players={players} initial={initial} myId={myId} onState={onState} bind={(d) => (dispatchRef.current = d)}
       status={status} onExit={onExit}
-      onRematch={() => { const s = game.init(players); latest.current = s; setInitial(s); setRound((r) => r + 1); onState(s); }} />
+      onRematch={() => { const s = game.init(players, optsRef.current); latest.current = s; setInitial(s); setRound((r) => r + 1); onState(s); }} />
   );
 }
 
@@ -197,8 +206,9 @@ function GuestRoom({ code, hint, myId, myName, onExit }: { code: string; hint: s
   const [players, setPlayers] = useState<Player[]>([]);
   const [state, setState] = useState<any>(null);
   const [heard, setHeard] = useState(false);
+  const [opts, setOpts] = useState<Opts>({});
   const { status, send } = useTransport(code, false, (m) => {
-    if (m.t === "lobby") { setHeard(true); setGameId(m.game); setPlayers(m.players); setState(null); }
+    if (m.t === "lobby") { setHeard(true); setGameId(m.game); setPlayers(m.players); setState(null); if (m.opts) setOpts(m.opts); }
     else if (m.t === "state") { setHeard(true); setGameId(m.game); setPlayers(m.players); setState(m.state); }
   });
   const inRoom = players.some((p) => p.id === myId);
@@ -222,7 +232,7 @@ function GuestRoom({ code, hint, myId, myName, onExit }: { code: string; hint: s
       </main>
     );
   }
-  if (!state) return <Lobby game={game} players={players} code={code} me={myId} host={false} status={status} />;
+  if (!state) return <Lobby game={game} players={players} code={code} me={myId} host={false} status={status} opts={optsWithDefaults(game, opts)} />;
   const mine = players.map((p, i) => (p.id === myId ? i : -1)).filter((i) => i >= 0);
   return (
     <GameView game={game} players={players} state={state} mine={mine} act={(m, by) => send({ t: "move", from: myId, m, by })}

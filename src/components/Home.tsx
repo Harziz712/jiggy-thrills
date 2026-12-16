@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { GAMES } from "@/games";
 import { prefs } from "@/lib/store";
 import { Art } from "./Art";
+import { getQuality, setQuality, isMuted, setMuted, type Quality } from "@/lib/sfx";
 
 const Hero3D = dynamic(() => import("./Hero3D"), { ssr: false });
 
@@ -16,7 +17,9 @@ export default function Home() {
   const [bot, setBot] = useState("Sabi");
   const [rec, setRec] = useState<Record<string, { w: number; l: number }>>({});
   const [code, setCode] = useState("");
-  useEffect(() => { setName(prefs.name()); setBot(prefs.bot()); setRec(prefs.record()); }, []);
+  const [q, setQ] = useState<Quality>("auto");
+  const [mute, setMute] = useState(false);
+  useEffect(() => { setName(prefs.name()); setBot(prefs.bot()); setRec(prefs.record()); setQ(getQuality()); setMute(isMuted()); }, []);
 
   return (
     <main className="home">
@@ -54,6 +57,12 @@ export default function Home() {
         <label>Your name<input value={name} maxLength={12} placeholder="You" onChange={(e) => { setName(e.target.value); prefs.setName(e.target.value.trim()); }} /></label>
         <label>Bot&apos;s name<input value={bot} maxLength={12} onChange={(e) => { setBot(e.target.value); prefs.setBot(e.target.value.trim() || "Sabi"); }} /></label>
         <small>The bot is your rival in solo games. Call it whatever you like.</small>
+        <div className="setting"><b>3D quality</b>
+          <div className="seg">{([["auto", "Auto"], ["full", "Full glass"], ["lite", "Lite"]] as [Quality, string][]).map(([v, l]) => <button key={v} aria-pressed={q === v} onClick={() => { setQ(v); setQuality(v); }}>{l}</button>)}</div>
+        </div>
+        <div className="setting"><b>Sound &amp; vibration</b>
+          <div className="seg">{[["on", "On"], ["off", "Off"]].map(([v, l]) => <button key={v} aria-pressed={(v === "off") === mute} onClick={() => { setMute(v === "off"); setMuted(v === "off"); }}>{l}</button>)}</div>
+        </div>
       </section>
       <footer className="foot">Jiggy Thrills · made for one phone, a room full of people, or friends far away.</footer>
     </main>

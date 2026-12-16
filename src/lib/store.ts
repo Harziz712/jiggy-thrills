@@ -1,5 +1,5 @@
 "use client";
-import type { Diff } from "./types";
+import type { Diff, Opts } from "./types";
 
 const get = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d; } catch { return d; } };
 const set = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -13,6 +13,7 @@ export const prefs = {
   bot: () => get("jt-bot", "Sabi"), setBot: (v: string) => set("jt-bot", v),
   diff: () => get<Diff>("jt-diff", "sharp"), setDiff: (v: Diff) => set("jt-diff", v),
   party: () => get<string[]>("jt-party", ["Player 1", "Player 2", "Player 3", "Player 4"]), setParty: (v: string[]) => set("jt-party", v),
+  opts: (game: string) => get<Opts>("jt-opts-" + game, {}), setOpts: (game: string, o: Opts) => set("jt-opts-" + game, o),
   record: () => get<Record<string, { w: number; l: number }>>("jt-rec", {}),
   addResult(game: string, won: boolean) { const r = prefs.record(); const x = r[game] || { w: 0, l: 0 }; won ? x.w++ : x.l++; r[game] = x; set("jt-rec", r); },
   hostOf: (code: string) => sget("jt-host-" + code), setHost: (code: string, game: string) => sset("jt-host-" + code, game),

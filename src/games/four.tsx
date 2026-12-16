@@ -1,9 +1,16 @@
 "use client";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { clone, pick, SEAT_COLORS, type BoardProps, type GameDef } from "@/lib/types";
+import { clone, pick, SEAT_COLORS, optsWithDefaults, type BoardProps, type GameDef, type Opts } from "@/lib/types";
+import { hasWebGL, sfx } from "@/lib/sfx";
+import { MARBLE_SETS, type MarbleSet } from "@/three/marbles";
+import type { SceneKind } from "@/three/Stage3D";
+
+const Four3D = dynamic(() => import("@/three/Four3D"), { ssr: false, loading: () => <div className="stage3d loading">Setting up the board…</div> });
 
 const R = 6, C = 7, ORD = [3, 2, 4, 1, 5, 0, 6];
-interface S { g: number[]; turn: number; last: number; win: number[] | null; full: boolean; msg: string }
+interface S { g: number[]; turn: number; last: number; win: number[] | null; full: boolean; msg: string; o: Opts }
 interface M { col: number }
 
 const top = (g: number[], k: number) => { for (let r = R - 1; r >= 0; r--) if (g[r * C + k] < 0) return r; return -1; };
@@ -52,8 +59,17 @@ function ab(b: number[], d: number, a: number, be: number, p: number, me: number
 
 export const Four: GameDef<S, M> = {
   id: "four", name: "Four in a Row", tag: "Drop discs, line up four before your rival does.", min: 2, max: 2, accent: "#6b4bd1",
+  options: [
+    { key: "marbles", label: "Marbles", kind: "swatch", default: "swirl", choices: (Object.keys(MARBLE_SETS) as MarbleSet[]).map((k) => ({ v: k, label: MARBLE_SETS[k].label, hint: MARBLE_SETS[k].hint, swatch: [MARBLE_SETS[k].colors[0][0], MARBLE_SETS[k].colors[1][0]] })) },
+    { key: "scene", label: "Where you play", kind: "pill", default: "rooftop", choices: [
+      { v: "rooftop", label: "Lagos rooftop", hint: "Party lights and the city at night", swatch: ["#3a1450", "#ff7a3a"] },
+      { v: "beach", label: "Sunset beach", hint: "Waves and a golden sun", swatch: ["#ff9a6a", "#2b4f8f"] },
+      { v: "space", label: "Outer space", hint: "Stars and a ringed planet", swatch: ["#0b0b2e", "#b07bff"] },
+    ] },
+  ],
+  Preview: FourPreview,
   rules: ["Tap a column to drop a disc. It falls to the lowest empty spot.", "Four of your discs in a line wins: across, up and down, or diagonal.", "Block your rival when they have three lined up.", "A full board with no four is a draw."],
-  init: () => ({ g: Array(42).fill(-1), turn: Math.random() < 0.5 ? 0 : 1, last: -1, win: null, full: false, msg: "" }),
+  init: (_p, opts) => ({ g: Array(42).fill(-1), turn: Math.random() < 0.5 ? 0 : 1, last: -1, win: null, full: false, msg: "", o: optsWithDefaults(Four, opts) }),
   actors: (s) => (s.win || s.full ? [] : [s.turn]),
   apply(s, m) {
     const r = top(s.g, m.col); if (r < 0) return null;
@@ -81,11 +97,30 @@ export const Four: GameDef<S, M> = {
   botDelay: () => 650,
   outcome: (s) => (s.win ? { winners: [s.g[s.win[0]]] } : s.full ? { winners: [] } : null),
   score: (s, i) => (s.win && s.g[s.win[0]] === i ? "Winner" : "●"),
+  color: (s, i) => MARBLE_SETS[(s.o?.marbles as MarbleSet) || "swirl"].colors[i][0],
   Board: FourBoard,
 };
 
 function FourBoard({ state: s, mine, act }: BoardProps<S, M>) {
   const can = !s.win && !s.full && mine.includes(s.turn);
+  const [gl, setGl] = useState<boolean | null>(null);
+  useEffect(() => setGl(hasWebGL()), []);
+  useEffect(() => { if (can && s.last >= 0) sfx.turn(); }, [can, s.last]);
+  if (gl === null) return <div className="stage3d loading" />;
+  if (gl) return <Four3D g={s.g} turn={s.turn} last={s.last} win={s.win} can={can} set={(s.o?.marbles as MarbleSet) || "swirl"} scene={(s.o?.scene as SceneKind) || "rooftop"} onDrop={(col) => act({ col }, s.turn)} />;
+  return <FourFlat state={s} can={can} act={act} />;
+}
+
+const SAMPLE = (() => { const g = Array(42).fill(-1); [[5, 3, 0], [5, 2, 1], [4, 3, 0], [5, 4, 1], [3, 3, 0], [4, 2, 1], [5, 1, 0], [4, 4, 1]].forEach(([r, k, p]) => (g[r * 7 + k] = p)); return g; })();
+function FourPreview({ opts }: { opts: Opts }) {
+  const [gl, setGl] = useState<boolean | null>(null);
+  useEffect(() => setGl(hasWebGL()), []);
+  if (!gl) return null;
+  return <Four3D preview g={SAMPLE} turn={0} last={-1} win={null} can={false} set={(opts.marbles as MarbleSet) || "swirl"} scene={(opts.scene as SceneKind) || "rooftop"} />;
+}
+
+/** Flat fallback for phones without WebGL. */
+function FourFlat({ state: s, can, act }: { state: S; can: boolean; act: BoardProps<S, M>["act"] }) {
   return (
     <div className="c4">
       {Array.from({ length: C }, (_, k) => (
@@ -95,13 +130,8 @@ function FourBoard({ state: s, mine, act }: BoardProps<S, M>) {
             return (
               <span key={r} className="hole">
                 {v >= 0 && (
-                  <motion.span
-                    className={"disc" + (s.win?.includes(i) ? " win" : "")}
-                    style={{ background: SEAT_COLORS[v] }}
-                    initial={{ y: `${-(r + 1) * 115}%`, opacity: 0.6 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                  />
+                  <motion.span className={"disc" + (s.win?.includes(i) ? " win" : "")} style={{ background: SEAT_COLORS[v] }}
+                    initial={{ y: `${-(r + 1) * 115}%`, opacity: 0.6 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 420, damping: 22 }} />
                 )}
               </span>
             );

@@ -7,9 +7,10 @@ import { gameById } from "@/games";
 import { prefs } from "@/lib/store";
 import { newCode } from "@/lib/net";
 import { useAuthority } from "@/lib/runner";
-import type { Diff, GameDef, Player } from "@/lib/types";
+import { optsWithDefaults, type Diff, type GameDef, type Opts, type Player } from "@/lib/types";
 import { GameView } from "./GameView";
 import { Art } from "./Art";
+import { OptionPickers } from "./Options";
 
 type Mode = "bot" | "party" | "online";
 
@@ -23,7 +24,9 @@ export default function Play({ id }: { id: string }) {
   const [names, setNames] = useState<string[]>(["Player 1", "Player 2", "Player 3", "Player 4"]);
   const [players, setPlayers] = useState<Player[] | null>(null);
   const [run, setRun] = useState(0);
-  useEffect(() => { setDiff(prefs.diff()); setNames(prefs.party()); }, []);
+  const [opts, setOpts] = useState<Opts>({});
+  useEffect(() => { setDiff(prefs.diff()); setNames(prefs.party()); if (game) setOpts(optsWithDefaults(game, prefs.opts(game.id))); }, [game]);
+  const changeOpts = (o: Opts) => { setOpts(o); if (game) prefs.setOpts(game.id, o); };
   if (!game) return <main className="setup"><h1>Game not found</h1><Link className="btn gold" href="/">All games</Link></main>;
 
   const start = () => {
@@ -35,18 +38,21 @@ export default function Play({ id }: { id: string }) {
     setPlayers(ps); setRun((r) => r + 1);
   };
   const online = () => {
-    const code = newCode(); prefs.setHost(code, game.id);
+    const code = newCode(); prefs.setHost(code, game.id); prefs.setOpts(game.id, opts);
     router.push(`/room/${code}?g=${game.id}`);
   };
 
-  if (players) return <LocalGame key={run} game={game} players={players} solo={mode === "bot"} onExit={() => setPlayers(null)} />;
+  if (players) return <LocalGame key={run} game={game} players={players} opts={opts} solo={mode === "bot"} onExit={() => setPlayers(null)} />;
 
   const counts = Array.from({ length: game.max - game.min + 1 }, (_, i) => i + game.min);
   return (
     <main className="setup">
       <header className="gv-top"><Link className="icon" href="/" aria-label="All games">←</Link><h1>{game.name}</h1></header>
-      <motion.div className="setup-art" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><Art id={game.id} /></motion.div>
+      {game.Preview
+        ? <motion.div className="setup-3d" initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><game.Preview opts={opts} /></motion.div>
+        : <motion.div className="setup-art" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><Art id={game.id} /></motion.div>}
       <p className="lead">{game.tag}</p>
+      {game.options?.length ? <div className="panel make"><h3>Make it yours</h3><OptionPickers game={game} opts={opts} onChange={changeOpts} /></div> : null}
       <div className="tabs" role="tablist">
         {([["bot", "Vs bot"], ["party", "Pass & play"], ["online", "Play online"]] as [Mode, string][]).map(([m, l]) => (
           <button key={m} role="tab" aria-selected={mode === m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>{l}</button>
@@ -95,9 +101,9 @@ export function Seg({ value, onChange, options }: { value: string; onChange: (v:
   );
 }
 
-function LocalGame({ game, players, solo, onExit }: { game: GameDef; players: Player[]; solo: boolean; onExit: () => void }) {
-  const initial = useMemo(() => game.init(players), [game, players]);
+function LocalGame({ game, players, opts, solo, onExit }: { game: GameDef; players: Player[]; opts: Opts; solo: boolean; onExit: () => void }) {
+  const initial = useMemo(() => game.init(players, opts), [game, players, opts]);
   const { state, dispatch, reset } = useAuthority(game, players, initial);
   const mine = players.map((p, i) => (p.bot ? -1 : i)).filter((i) => i >= 0);
-  return <GameView game={game} players={players} state={state} mine={mine} act={(m, by) => dispatch(m, by)} solo={solo} onExit={onExit} onRematch={() => reset(game.init(players))} />;
+  return <GameView game={game} players={players} state={state} mine={mine} act={(m, by) => dispatch(m, by)} solo={solo} onExit={onExit} onRematch={() => reset(game.init(players, opts))} />;
 }
